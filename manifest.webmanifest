@@ -1,8 +1,0 @@
-{
-  "name": "Local Chat Simulator",
-  "short_name": "Chat Sim",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#313338",
-  "theme_color": "#313338"
-}
