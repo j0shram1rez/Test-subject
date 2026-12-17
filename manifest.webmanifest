@@ -1,6 +1,6 @@
 {
-  "name": "Local Chat Simulator",
-  "short_name": "Chat Sim",
+  "name": "Discord",
+  "short_name": "Discord",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#313338",
