@@ -1,4 +1,4 @@
-const CACHE_NAME = 'local-chat-simulator-v3';
+const CACHE_NAME = 'Discord';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {
