@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#313338">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chat">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Chat</title>
+<style>
+:root{--bg:#313338;--panel:#2b2d31;--deep:#1e1f22;--text:#f2f3f5;--muted:#949ba4;--accent:#5865f2;--line:#3f4147}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0}
+.app{height:100dvh;display:flex;flex-direction:column;max-width:1000px;margin:auto;background:var(--bg);overflow:hidden}
+.disclosure{display:none}
+.top{height:54px;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--panel);box-shadow:0 1px 2px #0003;flex-shrink:0}
+.channel-title{font-weight:700;flex:1}
+.server-rail{width:68px;flex-shrink:0;background:#1e1f22;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 8px;overflow-y:auto}.server-icon{width:46px;height:46px;border-radius:50%;background:#313338;color:#dbdee1;font-weight:700;font-size:17px;display:grid;place-items:center;flex-shrink:0;transition:border-radius .15s,background .15s}.server-icon.active{background:var(--accent);border-radius:15px}.server-icon:hover{border-radius:15px;background:var(--accent)}.server-add{background:#313338;color:#3ba55c;font-size:25px}
+.layout{flex:1;min-height:0;display:flex}
+.sidebar{width:220px;background:var(--deep);padding:12px 8px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.server-name{font-weight:700;padding:9px 10px 14px;border-bottom:1px solid #34363c;margin-bottom:5px}
+.side-label{font-size:11px;color:var(--muted);font-weight:700;padding:8px 9px 3px;text-transform:uppercase}
+.channel{color:#b5bac1;text-align:left;background:transparent;padding:8px 10px;border-radius:5px;display:flex;gap:8px;align-items:center}
+.channel.active{background:#404249;color:white}.channel:hover{background:#35373d}
+.sidebar-bottom{margin-top:auto;color:var(--muted);font-size:12px;padding:10px}
+.chat{flex:1;min-width:0;display:flex;flex-direction:column}
+.messages{flex:1;overflow-y:auto;padding:18px 14px 20px;scroll-behavior:smooth}
+.welcome{padding:16px 2px 20px;border-bottom:1px solid var(--line);margin-bottom:20px}
+
+.welcome h2{font-size:21px;margin:0 0 6px}.welcome p{color:var(--muted);font-size:13px;margin:0}
+.day{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11px;font-weight:700;margin:18px 0}.day:before,.day:after{content:"";height:1px;background:var(--line);flex:1}
+.message{display:flex;gap:12px;padding:7px 4px;border-radius:5px}.message:hover{background:#2e3035}
+.avatar{width:40px;height:40px;border-radius:50%;display:block;object-fit:cover;flex-shrink:0}
+.msg-main{min-width:0;flex:1}.msg-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.username{font-weight:600;font-size:15px}.time{font-size:10px;color:var(--muted)}.edit-time{font-size:10px;color:#c9cdfb;background:transparent;padding:2px 4px;border-radius:4px}.edit-time:hover{background:#404249}body.viewing .edit-time{display:none}.msg-text{font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:3px}
+.composer-wrap{padding:10px 14px max(12px,env(safe-area-inset-bottom));background:var(--bg)}
+.composer{display:flex;align-items:center;gap:8px;background:#383a40;border-radius:9px;padding:8px}.composer textarea{background:transparent;border:0;outline:0;color:var(--text);resize:none;max-height:110px;min-height:24px;flex:1;font-size:14px;padding:4px}
+.send{display:none;background:var(--accent);color:white;border-radius:50%;width:38px;height:38px;flex:0 0 38px;align-items:center;justify-content:center;font-size:23px;font-weight:700;line-height:1;padding:0}.send.visible{display:flex}.send:active{transform:scale(.94)}
+.toolbar{display:none !important}
+.tool{background:#404249;color:#e3e5e8;border-radius:6px;padding:8px 10px;font-size:12px}
+.tool.primary{background:var(--accent)}
+.mode-switch{display:none}
+.mobile-nav{display:none;background:var(--deep);justify-content:space-around;padding:8px 0 max(8px,env(safe-area-inset-bottom));color:#aeb3bb;font-size:10px}
+.mobile-nav span{display:flex;flex-direction:column;align-items:center;gap:3px}.mobile-nav b{font-size:18px;font-weight:500}
+.modal-back{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal{width:min(440px,100%);background:#2b2d31;border-radius:12px;padding:18px;box-shadow:0 12px 45px #0008}
+.modal h3{margin:0 0 14px}.field{display:flex;flex-direction:column;gap:6px;margin:11px 0}.field label{font-size:12px;color:#c4c7ce}.field input,.field select{background:#1e1f22;color:white;border:1px solid #454750;border-radius:6px;padding:10px;outline:none;width:100%}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;align-items:center}.modal-actions .hide-edit{margin-left:8px;background:#454750;color:white;padding:9px 10px;border-radius:6px;font-size:12px}.cancel{background:#454750;color:white;padding:9px 13px;border-radius:6px}.save{background:var(--accent);color:white;padding:9px 13px;border-radius:6px}
+.mobile-nav{display:none !important}
+@media(max-width:600px){
+  .server-rail{position:absolute;z-index:5;inset:0 auto 0 0;width:68px;padding:10px 6px;transform:translateX(-105%);transition:transform .22s ease;box-shadow:8px 0 24px #0005}
+  .server-icon{width:46px;height:46px}
+  .sidebar{position:absolute;z-index:4;inset:0 auto 0 0;width:min(250px,78vw);padding:10px 8px;transform:translateX(-105%);transition:transform .22s ease;box-shadow:8px 0 24px #0005}
+  body.mobile-servers .server-rail{transform:translateX(0)}
+  body.mobile-channels .sidebar{transform:translateX(0)}
+  body.mobile-servers .sidebar{transform:translateX(-105%)}
+  .top{height:52px}
+  .messages{padding:14px 10px}
+  .composer-wrap{padding-left:8px;padding-right:8px}
+  .server-name{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><div class="channel-title"><span id="currentChannel">general</span></div></header>
+  <div class="layout">
+    <nav class="server-rail" id="serverRail" aria-label="Servers"></nav>
+    <aside class="sidebar">
+      <div class="server-name" id="serverName">My Server⌄</div>
+      <div class="side-label">Text Channels</div>
+      <div id="channelList"></div>
+      <button class="tool" id="addChannel">＋ Add channel</button>
+
+    </aside>
+    <main class="chat">
+      <section class="messages" id="messages"></section>
+      <div class="composer-wrap"><div class="composer"><textarea id="messageInput" rows="1" placeholder="Message #general"></textarea><button class="send" id="send" aria-label="Send message" title="Send">➤</button></div></div>
+    </main>
+  </div>
+</div>
+<div class="modal-back" id="modalBack"><div class="modal"><h3 id="modalTitle">Edit</h3><div id="modalFields"></div><div class="modal-actions"><button class="cancel" id="modalCancel">Cancel</button><button class="save" id="modalSave">Save</button><button class="hide-edit" id="hideEditTime" type="button" style="display:none">Hide Edit time</button></div></div></div>
+<input id="fileInput" type="file" accept="application/json,.json" hidden>
+<script>
+const KEY='local-chat-simulator-v2', DEFAULT_USER='Matrikovskiy', DEFAULT_AVATAR='https://cdn.discordapp.com/embed/avatars/0.png';
+let data=load(), modalAction=null;
+function starter(){return {servers:[{id:'server-1',name:'My Server',channels:[{id:'general',name:'general',messages:[]},{id:'random',name:'random',messages:[]}],active:'general'}],activeServer:'server-1',users:[{name:DEFAULT_USER,avatar:DEFAULT_AVATAR}]}}
+function normalize(d){
+ d=d&&typeof d==='object'?d:starter();
+ if(!Array.isArray(d.servers)||!d.servers.length){
+  const oldChannels=Array.isArray(d.channels)&&d.channels.length?d.channels:starter().servers[0].channels;
+  d.servers=[{id:'server-1',name:d.server||'My Server',channels:oldChannels,active:d.active||oldChannels[0].id}];d.activeServer='server-1';
+ }
+ d.servers.forEach((srv,i)=>{if(!srv.id)srv.id='server-'+(i+1);if(!Array.isArray(srv.channels)||!srv.channels.length)srv.channels=[{id:'general-'+i,name:'general',messages:[]}];srv.channels.forEach(c=>{if(!Array.isArray(c.messages))c.messages=[];c.messages.forEach(m=>{m.user=DEFAULT_USER;if(!m.id)m.id='msg-'+Math.random().toString(36).slice(2)+Date.now().toString(36);if(typeof m.hideEditTime!=='boolean')m.hideEditTime=false;if(!m.created||Number.isNaN(new Date(m.created).getTime()))m.created=new Date().toISOString()})});if(!srv.channels.some(c=>c.id===srv.active))srv.active=srv.channels[0].id});
+ if(!d.servers.some(s=>s.id===d.activeServer))d.activeServer=d.servers[0].id;d.users=[{name:DEFAULT_USER,avatar:DEFAULT_AVATAR}];return d;
+}
+function load(){try{return normalize(JSON.parse(localStorage.getItem(KEY))||starter())}catch(e){return starter()}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
+function server(){return data.servers.find(s=>s.id===data.activeServer)||data.servers[0]}
+function channel(){return server().channels.find(c=>c.id===server().active)||server().channels[0]}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dayLabel(date){return new Intl.DateTimeFormat(undefined,{month:'long',day:'numeric',year:'numeric'}).format(date)}
+function timeLabel(date){return new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'}).format(date).replace(/\s+(AM|PM)$/i,'$1')}
+function render(){
+ document.getElementById('serverName').textContent=server().name;
+ document.getElementById('currentChannel').textContent=channel().name;
+ document.getElementById('messageInput').placeholder='Message #'+channel().name;
+ document.getElementById('serverRail').innerHTML=data.servers.map(s=>`<button class="server-icon ${s.id===data.activeServer?'active':''}" data-server="${esc(s.id)}" title="${esc(s.name)}" aria-label="${esc(s.name)}">${esc(s.name.trim().charAt(0).toUpperCase()||'S')}</button>`).join('')+'<button class="server-icon server-add" id="addServer" title="Add server" aria-label="Add server">+</button>';
+ document.querySelectorAll('[data-server]').forEach(b=>b.onclick=()=>switchServer(b.dataset.server));
+ document.getElementById('addServer').onclick=()=>{const name=prompt('Name your server:');if(!name||!name.trim())return;const id='server-'+Date.now();data.servers.push({id,name:name.trim(),channels:[{id:'general-'+Date.now(),name:'general',messages:[]}],active:'general-'+Date.now()});const s=data.servers[data.servers.length-1];s.active=s.channels[0].id;data.activeServer=id;persist();render()};
+ document.getElementById('channelList').innerHTML=server().channels.map(c=>`<button class="channel ${c.id===server().active?'active':''}" data-id="${esc(c.id)}"><span>#</span>${esc(c.name)}</button>`).join('');
+ document.querySelectorAll('.channel').forEach(b=>b.onclick=()=>{server().active=b.dataset.id;persist();render()});
+ const msgs=channel().messages, el=document.getElementById('messages');let previousDay='';
+ el.innerHTML='<div class="welcome"><h2>Welcome to #'+esc(channel().name)+'!</h2></div>'+msgs.map((m,i)=>{const stamp=new Date(m.created),valid=!Number.isNaN(stamp.getTime()),day=valid?dayLabel(stamp):'Unknown date';let divider='';if(day!==previousDay){divider=`<div class="day">${esc(day)}</div>`;previousDay=day}return `${divider}<article class="message"><img class="avatar" src="${DEFAULT_AVATAR}" alt=""/><div class="msg-main"><div class="msg-head"><span class="username">${DEFAULT_USER}</span><time class="time" datetime="${valid?stamp.toISOString():''}">${valid?esc(timeLabel(stamp))+' · '+esc(day):'Invalid date'}</time>${m.hideEditTime?'':`<button class="edit-time" data-message-index="${i}" type="button">Edit time</button>`}</div><div class="msg-text">${esc(m.text)}</div></div></article>`}).join('');
+ el.querySelectorAll('.edit-time').forEach(b=>b.onclick=()=>editMessageTime(Number(b.dataset.messageIndex)));el.scrollTop=el.scrollHeight;
+}
+function switchServer(id){if(!data.servers.some(s=>s.id===id))return;data.activeServer=id;persist();render()}
+function addMessage(){const input=document.getElementById('messageInput'),text=input.value.trim();if(!text)return;channel().messages.push({user:DEFAULT_USER,text,created:new Date().toISOString()});input.value='';updateSendButton();persist();render();input.focus()}
+document.getElementById('send').onclick=addMessage;
+function updateSendButton(){const input=document.getElementById('messageInput');document.getElementById('send').classList.toggle('visible',input.value.trim().length>0)}
+document.getElementById('messageInput').addEventListener('input',updateSendButton);
+document.getElementById('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();addMessage()}});
+function openModal(title,fields,action,showHide=false){document.getElementById('modalTitle').textContent=title;document.getElementById('modalFields').innerHTML=fields;document.getElementById('hideEditTime').style.display=showHide?'inline-flex':'none';modalAction=action;document.getElementById('modalBack').style.display='flex'}
+function closeModal(){document.getElementById('modalBack').style.display='none'}
+function toLocalDateTimeValue(date){const d=new Date(date);if(Number.isNaN(d.getTime()))return '';const pad=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`}
+let activeEditMessageIndex=null;
+function editMessageTime(index){const msg=channel().messages[index];if(!msg)return;activeEditMessageIndex=index;openModal('Edit message timestamp',`<div class="field"><label for="fTimestamp">Date and time (your local time)</label><input id="fTimestamp" type="datetime-local" value="${esc(toLocalDateTimeValue(msg.created))}" required></div>`,()=>{const value=document.getElementById('fTimestamp').value;if(!value){alert('Choose a date and time.');return false}const parsed=new Date(value);if(Number.isNaN(parsed.getTime())){alert('That date and time is invalid.');return false}channel().messages[index].created=parsed.toISOString();persist();render()},true)}
+document.getElementById('hideEditTime').onclick=()=>{if(activeEditMessageIndex!==null&&channel().messages[activeEditMessageIndex]){channel().messages[activeEditMessageIndex].hideEditTime=true;persist();render()}closeModal()};
+document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modalSave').onclick=()=>{if(!modalAction||modalAction()!==false)closeModal()};
+document.getElementById('addChannel').onclick=()=>openModal('Add a channel',`<div class="field"><label>Channel name</label><input id="fChannel" maxlength="30" placeholder="new-channel"></div>`,()=>{let n=document.getElementById('fChannel').value.trim().replace(/\s+/g,'-');if(!n)return;let id='c'+Date.now();server().channels.push({id,name:n,messages:[]});server().active=id;persist();render()});
+let touchStartX=0,touchStartY=0;
+const app=document.querySelector('.app');
+app.addEventListener('touchstart',e=>{if(e.touches.length===1){touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY}},{passive:true});
+app.addEventListener('touchend',e=>{
+  if(!touchStartX&&!touchStartY)return;
+  const startX=touchStartX,startY=touchStartY;
+  const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
+  touchStartX=touchStartY=0;
+  if(!window.matchMedia('(max-width:600px)').matches||Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.3)return;
+  const onServers=document.body.classList.contains('mobile-servers');
+  const onChannels=document.body.classList.contains('mobile-channels');
+  if(dx<0){
+    if(onServers){document.body.classList.remove('mobile-servers');document.body.classList.add('mobile-channels')}
+    else if(onChannels)document.body.classList.remove('mobile-channels');
+  }else{
+    if(onChannels){document.body.classList.remove('mobile-channels');document.body.classList.add('mobile-servers')}
+    else if(!onServers&&startX<35)document.body.classList.add('mobile-servers');
+  }
+},{passive:true});
+render();updateSendButton();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
